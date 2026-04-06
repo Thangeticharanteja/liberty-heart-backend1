@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel — Liberty Heart Hospital</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--navy:#1a237e;--red:#c62828;--green:#2e7d32;--gold:#e6a817;--blue:#1565c0;--bg:#f5f7ff;--white:#fff;--border:#e0e6f0;--text:#1c2333;--muted:#5a6480}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+a{text-decoration:none;color:inherit}
+
+/* LOGIN */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;background:linear-gradient(135deg,var(--navy),#283593)}
+.login-card{background:var(--white);border-radius:20px;padding:2.5rem;width:360px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+.login-logo{width:64px;height:64px;border-radius:50%;background:var(--navy);display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;font-size:28px}
+.login-card h2{font-size:22px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.login-card p{font-size:13px;color:var(--muted);margin-bottom:1.8rem}
+.login-card input{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:12px 14px;font-size:14px;outline:none;margin-bottom:12px;transition:border-color .2s}
+.login-card input:focus{border-color:var(--blue)}
+.login-btn{width:100%;background:var(--navy);color:#fff;padding:13px;border-radius:10px;font-size:15px;font-weight:600;border:none;cursor:pointer;transition:all .2s}
+.login-btn:hover{background:var(--blue)}
+.login-err{color:var(--red);font-size:13px;margin-top:10px;display:none}
+
+/* LAYOUT */
+#app{display:none;min-height:100vh}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:240px;background:var(--navy);padding:0;display:flex;flex-direction:column;z-index:100}
+.sb-brand{padding:1.4rem 1.2rem;border-bottom:1px solid rgba(255,255,255,.1);display:flex;align-items:center;gap:10px}
+.sb-brand .icon{font-size:24px}
+.sb-brand .name{font-size:14px;font-weight:700;color:#fff;line-height:1.3}
+.sb-brand .sub{font-size:10px;color:rgba(255,255,255,.5);letter-spacing:1px;text-transform:uppercase}
+.sb-nav{flex:1;padding:1rem 0;overflow-y:auto}
+.sb-section{padding:6px 12px;font-size:10px;color:rgba(255,255,255,.35);letter-spacing:1.5px;text-transform:uppercase;margin-top:12px;margin-bottom:4px}
+.sb-item{display:flex;align-items:center;gap:10px;padding:10px 16px;color:rgba(255,255,255,.7);font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;border-left:3px solid transparent;margin:1px 0}
+.sb-item:hover,.sb-item.active{background:rgba(255,255,255,.1);color:#fff;border-left-color:var(--gold)}
+.sb-item .ic{font-size:18px;width:22px;text-align:center}
+.sb-footer{padding:1rem 1.2rem;border-top:1px solid rgba(255,255,255,.1)}
+.sb-user{color:rgba(255,255,255,.6);font-size:13px}
+.logout-btn{background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);border:none;padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer;width:100%;margin-top:8px;transition:all .2s}
+.logout-btn:hover{background:var(--red);color:#fff}
+
+/* MAIN */
+.main{margin-left:240px;padding:0;min-height:100vh}
+.topbar{background:var(--white);padding:16px 28px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.topbar h1{font-size:20px;font-weight:700;color:var(--navy)}
+.page-content{padding:28px}
+
+/* CARDS */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:var(--white);border-radius:16px;padding:20px;border:1px solid var(--border);transition:all .25s}
+.stat-card:hover{box-shadow:0 8px 28px rgba(26,35,126,.12);transform:translateY(-2px)}
+.sc-icon{font-size:28px;margin-bottom:10px}
+.sc-num{font-size:32px;font-weight:700;color:var(--navy);line-height:1}
+.sc-lbl{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* TABLE */
+.table-card{background:var(--white);border-radius:16px;padding:0;border:1px solid var(--border);overflow:hidden;margin-bottom:24px}
+.tc-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.tc-header h3{font-size:16px;font-weight:700;color:var(--navy)}
+table{width:100%;border-collapse:collapse}
+th{background:#f8f9ff;padding:12px 16px;text-align:left;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+td{padding:14px 16px;font-size:14px;border-bottom:1px solid var(--border)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbff}
+.badge{display:inline-block;padding:3px 10px;border-radius:40px;font-size:11.5px;font-weight:600}
+.badge.pending{background:#fff3e0;color:#e65100}
+.badge.confirmed{background:#e3f2fd;color:#1565c0}
+.badge.completed{background:#e8f5e9;color:#2e7d32}
+.badge.cancelled{background:#ffebee;color:#c62828}
+.badge.published{background:#e8f5e9;color:#2e7d32}
+.badge.draft{background:#f5f5f5;color:#757575}
+
+/* FORM */
+.form-card{background:var(--white);border-radius:16px;padding:24px;border:1px solid var(--border)}
+.form-card h3{font-size:18px;font-weight:700;color:var(--navy);margin-bottom:20px}
+.fg{margin-bottom:16px}
+.fg label{display:block;font-size:12px;font-weight:600;color:var(--text);letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px}
+.fg input,.fg select,.fg textarea{width:100%;border:1.5px solid var(--border);border-radius:10px;padding:11px 13px;font-size:14px;font-family:'Inter',sans-serif;outline:none;transition:border-color .2s}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--blue)}
+.fg textarea{resize:vertical;min-height:140px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.btn{padding:11px 20px;border-radius:10px;font-size:14px;font-weight:600;border:none;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--navy);color:#fff}.btn-primary:hover{background:var(--blue)}
+.btn-success{background:var(--green);color:#fff}.btn-success:hover{background:#1b5e20}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#b71c1c}
+.btn-ghost{background:none;border:1.5px solid var(--border);color:var(--text)}.btn-ghost:hover{background:var(--bg)}
+.btn-sm{padding:6px 13px;font-size:12.5px}
+.gap-8{display:flex;gap:8px}
+.alert{padding:14px 18px;border-radius:10px;font-size:14px;font-weight:500;margin-bottom:16px;display:none}
+.alert.success{background:#e8f5e9;color:var(--green);border:1px solid rgba(46,125,50,.3)}
+.alert.error{background:#ffebee;color:var(--red);border:1px solid rgba(198,40,40,.3)}
+.section{display:none}
+.section.active{display:block}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">🏥</div>
+    <h2>Liberty Heart Hospital</h2>
+    <p>Admin Panel — Please sign in</p>
+    <input type="text" id="uname" placeholder="Username" autocomplete="username">
+    <input type="password" id="upass" placeholder="Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Sign In</button>
+    <div class="login-err" id="loginErr">Invalid credentials. Please try again.</div>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <div class="sidebar">
+    <div class="sb-brand">
+      <span class="icon">🏥</span>
+      <div><div class="name">Liberty Heart</div><div class="sub">Admin Panel</div></div>
+    </div>
+    <div class="sb-nav">
+      <div class="sb-section">Main</div>
+      <div class="sb-item active" onclick="showSection('dashboard')"><span class="ic">📊</span>Dashboard</div>
+      <div class="sb-section">Content</div>
+      <div class="sb-item" onclick="showSection('blogs')"><span class="ic">📝</span>Blog Posts</div>
+      <div class="sb-item" onclick="showSection('new-blog')"><span class="ic">✏️</span>New Blog Post</div>
+      <div class="sb-section">Patients</div>
+      <div class="sb-item" onclick="showSection('appointments')"><span class="ic">📅</span>Appointments</div>
+    </div>
+    <div class="sb-footer">
+      <div class="sb-user" id="sbUser">Admin</div>
+      <button class="logout-btn" onclick="doLogout()">Sign Out</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="topbar">
+      <h1 id="page-title">Dashboard</h1>
+      <span style="font-size:13px;color:var(--muted)" id="topbar-time"></span>
+    </div>
+    <div class="page-content">
+
+      <!-- DASHBOARD -->
+      <div class="section active" id="sec-dashboard">
+        <div class="stat-grid">
+          <div class="stat-card"><div class="sc-icon">📝</div><div class="sc-num" id="s-blogs">—</div><div class="sc-lbl">Published Articles</div></div>
+          <div class="stat-card"><div class="sc-icon">📅</div><div class="sc-num" id="s-appts">—</div><div class="sc-lbl">Total Appointments</div></div>
+          <div class="stat-card"><div class="sc-icon">⏳</div><div class="sc-num" id="s-pending">—</div><div class="sc-lbl">Pending Appointments</div></div>
+          <div class="stat-card"><div class="sc-icon">📆</div><div class="sc-num" id="s-today">—</div><div class="sc-lbl">Booked Today</div></div>
+        </div>
+        <div class="table-card">
+          <div class="tc-header"><h3>Recent Appointments</h3></div>
+          <table><thead><tr><th>Name</th><th>Phone</th><th>Service</th><th>Date</th><th>Status</th></tr></thead>
+          <tbody id="recent-appts"><tr><td colspan="5" style="text-align:center;color:var(--muted);padding:2rem">Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- BLOGS -->
+      <div class="section" id="sec-blogs">
+        <div class="table-card">
+          <div class="tc-header"><h3>All Blog Posts</h3><button class="btn btn-primary btn-sm" onclick="showSection('new-blog')">+ New Post</button></div>
+          <table><thead><tr><th>Title</th><th>Category</th><th>Status</th><th>Views</th><th>Date</th><th>Actions</th></tr></thead>
+          <tbody id="blogs-table"><tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+
+      <!-- NEW/EDIT BLOG -->
+      <div class="section" id="sec-new-blog">
+        <div class="form-card">
+          <h3 id="blog-form-title">Create New Blog Post</h3>
+          <div class="alert" id="blog-alert"></div>
+          <input type="hidden" id="edit-blog-id">
+          <div class="fg"><label>Title *</label><input type="text" id="b-title" placeholder="Enter article title"></div>
+          <div class="form-row">
+            <div class="fg"><label>Category</label>
+              <select id="b-category">
+                <option>Heart Health</option><option>Vascular Care</option><option>Patient Education</option>
+                <option>Surgery Guide</option><option>Lifestyle</option><option>Emergency Care</option><option>Hospital News</option>
+              </select>
+            </div>
+            <div class="fg"><label>Author</label><input type="text" id="b-author" value="Dr. Hemachandra Tokala"></div>
+          </div>
+          <div class="fg"><label>Excerpt (short summary)</label><input type="text" id="b-excerpt" placeholder="Brief description shown on the blog card"></div>
+          <div class="fg"><label>Full Content *</label><textarea id="b-content" style="min-height:220px" placeholder="Write the full article content here..."></textarea></div>
+          <div class="form-row">
+            <div class="fg"><label>Cover Image</label><input type="file" id="b-image" accept="image/*"></div>
+            <div class="fg"><label>Options</label>
+              <div style="display:flex;gap:16px;margin-top:8px">
+                <label style="display:flex;align-items:center;gap:6px;font-size:14px;text-transform:none;letter-spacing:0"><input type="checkbox" id="b-published" checked> Published</label>
+                <label style="display:flex;align-items:center;gap:6px;font-size:14px;text-transform:none;letter-spacing:0"><input type="checkbox" id="b-featured"> Featured</label>
+              </div>
+            </div>
+          </div>
+          <div class="gap-8">
+            <button class="btn btn-success" onclick="saveBlog()">💾 Save Article</button>
+            <button class="btn btn-ghost" onclick="showSection('blogs')">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- APPOINTMENTS -->
+      <div class="section" id="sec-appointments">
+        <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+          <button class="btn btn-ghost btn-sm" onclick="loadAppointments()">All</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadAppointments('pending')">Pending</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadAppointments('confirmed')">Confirmed</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadAppointments('completed')">Completed</button>
+        </div>
+        <div class="table-card">
+          <div class="tc-header"><h3>Appointments</h3></div>
+          <table><thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Service</th><th>Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="appts-table"><tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">Loading...</td></tr></tbody></table>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const API  = 'http://localhost:4000/api';
+let TOKEN  = localStorage.getItem('lh_token');
+let editId = null;
+
+// Time
+setInterval(()=>{
+  var el=document.getElementById('topbar-time');
+  if(el)el.textContent=new Date().toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'});
+},1000);
+
+// Auto-login check
+window.addEventListener('load',()=>{
+  if(TOKEN){showApp();}
+});
+
+async function doLogin(){
+  const u=document.getElementById('uname').value.trim();
+  const p=document.getElementById('upass').value;
+  if(!u||!p)return;
+  try{
+    const r=await fetch(`${API}/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||'Login failed');
+    TOKEN=d.token;
+    localStorage.setItem('lh_token',TOKEN);
+    document.getElementById('sbUser').textContent=d.username;
+    showApp();
+  }catch(e){
+    var err=document.getElementById('loginErr');
+    err.style.display='block';
+    err.textContent=e.message;
+  }
+}
+
+function showApp(){
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').style.display='block';
+  loadDashboard();
+}
+
+function doLogout(){
+  TOKEN=null;
+  localStorage.removeItem('lh_token');
+  document.getElementById('app').style.display='none';
+  document.getElementById('login-screen').style.display='flex';
+}
+
+function showSection(name){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.sb-item').forEach(s=>s.classList.remove('active'));
+  document.getElementById(`sec-${name}`).classList.add('active');
+  document.querySelectorAll('.sb-item').forEach(el=>{
+    if(el.getAttribute('onclick')&&el.getAttribute('onclick').includes(name))el.classList.add('active');
+  });
+  const titles={'dashboard':'Dashboard','blogs':'Blog Posts','new-blog':'New Blog Post','appointments':'Appointments'};
+  document.getElementById('page-title').textContent=titles[name]||name;
+  if(name==='dashboard')loadDashboard();
+  if(name==='blogs')loadBlogs();
+  if(name==='appointments')loadAppointments();
+  if(name==='new-blog'){resetBlogForm();}
+}
+
+async function apiFetch(url,opts={}){
+  const r=await fetch(API+url,{...opts,headers:{'Authorization':'Bearer '+TOKEN,'Content-Type':'application/json',...(opts.headers||{})}});
+  if(r.status===401){doLogout();return null;}
+  return r;
+}
+
+// ── DASHBOARD ──
+async function loadDashboard(){
+  try{
+    const r=await apiFetch('/admin/dashboard');
+    if(!r)return;
+    const d=await r.json();
+    document.getElementById('s-blogs').textContent=d.stats.blogs_published||0;
+    document.getElementById('s-appts').textContent=d.stats.appointments_total||0;
+    document.getElementById('s-pending').textContent=d.stats.appointments_pending||0;
+    document.getElementById('s-today').textContent=d.stats.appointments_today||0;
+    const tbody=document.getElementById('recent-appts');
+    const appts=d.recent_appointments||[];
+    if(!appts.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:2rem;color:var(--muted)">No appointments yet</td></tr>';return;}
+    tbody.innerHTML=appts.map(a=>`
+      <tr>
+        <td><strong>${a.name}</strong></td>
+        <td>${a.phone}</td>
+        <td>${a.service||'—'}</td>
+        <td>${a.date||'—'}</td>
+        <td><span class="badge ${a.status}">${a.status}</span></td>
+      </tr>
+    `).join('');
+  }catch(e){console.error(e);}
+}
+
+// ── BLOGS ──
+async function loadBlogs(){
+  const tbody=document.getElementById('blogs-table');
+  tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">Loading...</td></tr>';
+  try{
+    const r=await apiFetch('/blogs/admin/all');
+    if(!r)return;
+    const blogs=await r.json();
+    if(!blogs.length){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:2rem;color:var(--muted)">No posts yet. Create your first article!</td></tr>';return;}
+    tbody.innerHTML=blogs.map(b=>`
+      <tr>
+        <td><strong>${b.title}</strong>${b.featured?'<span class="badge published" style="margin-left:6px">⭐ Featured</span>':''}</td>
+        <td>${b.category}</td>
+        <td><span class="badge ${b.published?'published':'draft'}">${b.published?'Published':'Draft'}</span></td>
+        <td>${b.views}</td>
+        <td>${new Date(b.created_at).toLocaleDateString('en-IN')}</td>
+        <td><div class="gap-8">
+          <button class="btn btn-ghost btn-sm" onclick="editBlog(${b.id})">Edit</button>
+          <button class="btn btn-ghost btn-sm" onclick="togglePublish(${b.id},${b.published})">${b.published?'Unpublish':'Publish'}</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteBlog(${b.id})">Delete</button>
+        </div></td>
+      </tr>
+    `).join('');
+  }catch(e){tbody.innerHTML='<tr><td colspan="6" style="text-align:center;padding:1rem;color:var(--red)">Error loading posts</td></tr>';}
+}
+
+function resetBlogForm(){
+  editId=null;
+  document.getElementById('edit-blog-id').value='';
+  document.getElementById('blog-form-title').textContent='Create New Blog Post';
+  ['b-title','b-excerpt','b-content'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('b-author').value='Dr. Hemachandra Tokala';
+  document.getElementById('b-category').value='Heart Health';
+  document.getElementById('b-published').checked=true;
+  document.getElementById('b-featured').checked=false;
+  document.getElementById('blog-alert').style.display='none';
+}
+
+async function editBlog(id){
+  const r=await apiFetch(`/blogs/admin/all`);
+  const blogs=await r.json();
+  const b=blogs.find(x=>x.id===id);
+  if(!b)return;
+  editId=id;
+  document.getElementById('edit-blog-id').value=id;
+  document.getElementById('blog-form-title').textContent='Edit Blog Post';
+  document.getElementById('b-title').value=b.title;
+  document.getElementById('b-excerpt').value=b.excerpt||'';
+  document.getElementById('b-content').value=b.content;
+  document.getElementById('b-category').value=b.category;
+  document.getElementById('b-author').value=b.author;
+  document.getElementById('b-published').checked=!!b.published;
+  document.getElementById('b-featured').checked=!!b.featured;
+  showSection('new-blog');
+  document.getElementById('blog-form-title').textContent='Edit Blog Post';
+}
+
+async function saveBlog(){
+  const title=document.getElementById('b-title').value.trim();
+  const content=document.getElementById('b-content').value.trim();
+  if(!title||!content){showAlert('blog-alert','Title and content are required.','error');return;}
+
+  const formData=new FormData();
+  formData.append('title',title);
+  formData.append('excerpt',document.getElementById('b-excerpt').value);
+  formData.append('content',content);
+  formData.append('category',document.getElementById('b-category').value);
+  formData.append('author',document.getElementById('b-author').value);
+  formData.append('published',document.getElementById('b-published').checked?1:0);
+  formData.append('featured',document.getElementById('b-featured').checked?1:0);
+  const img=document.getElementById('b-image').files[0];
+  if(img)formData.append('image',img);
+
+  const id=document.getElementById('edit-blog-id').value;
+  const url=id?`/blogs/${id}`:'/blogs';
+  const method=id?'PUT':'POST';
+
+  try{
+    const r=await fetch(API+url,{method,headers:{'Authorization':'Bearer '+TOKEN},body:formData});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.error||'Failed to save');
+    showAlert('blog-alert','✅ Article saved successfully!','success');
+    setTimeout(()=>showSection('blogs'),1200);
+  }catch(e){showAlert('blog-alert',e.message,'error');}
+}
+
+async function togglePublish(id,current){
+  await apiFetch(`/blogs/${id}/publish`,{method:'PATCH'});
+  loadBlogs();
+}
+
+async function deleteBlog(id){
+  if(!confirm('Delete this article? This cannot be undone.'))return;
+  await apiFetch(`/blogs/${id}`,{method:'DELETE'});
+  loadBlogs();
+}
+
+// ── APPOINTMENTS ──
+async function loadAppointments(status){
+  const tbody=document.getElementById('appts-table');
+  tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">Loading...</td></tr>';
+  try{
+    const url='/appointments'+(status?`?status=${status}`:'');
+    const r=await apiFetch(url);
+    if(!r)return;
+    const appts=await r.json();
+    if(!appts.length){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">No appointments found</td></tr>';return;}
+    tbody.innerHTML=appts.map(a=>`
+      <tr>
+        <td><strong>LH-${String(a.id).padStart(4,'0')}</strong></td>
+        <td>${a.name}</td>
+        <td><a href="tel:${a.phone}" style="color:var(--blue)">${a.phone}</a></td>
+        <td>${a.service||'—'}</td>
+        <td>${a.date||'—'} ${a.time?'@ '+a.time:''}</td>
+        <td><span class="badge ${a.status}">${a.status}</span></td>
+        <td><select onchange="updateApptStatus(${a.id},this.value)" style="border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:12px;outline:none">
+          <option value="">Change status</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="completed">Completed</option>
+          <option value="cancelled">Cancelled</option>
+        </select></td>
+      </tr>
+    `).join('');
+  }catch(e){tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--red);padding:1rem">Error loading appointments</td></tr>';}
+}
+
+async function updateApptStatus(id,status){
+  if(!status)return;
+  await apiFetch(`/appointments/${id}/status`,{method:'PATCH',body:JSON.stringify({status})});
+  loadAppointments();
+}
+
+function showAlert(id,msg,type){
+  const el=document.getElementById(id);
+  el.className=`alert ${type}`;
+  el.textContent=msg;
+  el.style.display='block';
+  setTimeout(()=>el.style.display='none',4000);
+}
+</script>
+</body>
+</html>
